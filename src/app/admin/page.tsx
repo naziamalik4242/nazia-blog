@@ -3,10 +3,17 @@ import BlogForm from "@/components/BlogForm";
 import AdminLogout from "@/components/AdminLogout";
 import Link from "next/link";
 
+type AdminPostRow = {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+};
+
 export default async function AdminPage() {
-  const posts = await prisma.blog.findMany({
+  const posts = (await prisma.blog.findMany({
     orderBy: { createdAt: "desc" },
-  });
+  })) as unknown as AdminPostRow[];
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-16">
