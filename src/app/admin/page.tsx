@@ -32,14 +32,14 @@ export default async function AdminPage() {
 
       <div className="grid lg:grid-cols-2 gap-12">
         <BlogForm />
-
+        
         <div>
           <h2 className="font-serif text-2xl mb-6">Published Posts</h2>
           {posts.length === 0 ? (
             <p className="text-muted">No posts yet. Create your first one!</p>
           ) : (
             <ul className="space-y-4">
-              {posts.map((post) => (
+              {posts.map((post: AdminPostRow) => (
                 <li
                   key={post.id}
                   className="flex items-start justify-between gap-4 p-4 bg-white border border-blush/50 rounded-sm"
