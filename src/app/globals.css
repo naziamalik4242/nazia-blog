@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf8f5;
+  --foreground: #1a1614;
+  --cream: #faf8f5;
+  --blush: #e8d5d0;
+  --rose: #c9a89a;
+  --gold: #b8956b;
+  --charcoal: #1a1614;
+  --muted: #6b6560;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-cream: var(--cream);
+  --color-blush: var(--blush);
+  --color-rose: var(--rose);
+  --color-gold: var(--gold);
+  --color-charcoal: var(--charcoal);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-lato);
+  --font-serif: var(--font-playfair);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-lato), system-ui, sans-serif;
+}
+
+.font-serif {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+.prose-fashion p {
+  margin-bottom: 1.25rem;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.prose-fashion strong {
+  color: var(--charcoal);
+  font-weight: 600;
+}
+
+.hero-gradient {
+  background: linear-gradient(
+    135deg,
+    #faf8f5 0%,
+    #f0e6e0 50%,
+    #e8d5d0 100%
+  );
+}
+
+.card-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(26, 22, 20, 0.08);
 }

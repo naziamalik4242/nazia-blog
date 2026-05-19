@@ -1,65 +1,109 @@
-import Image from "next/image";
+import prisma from "@/lib/prisma";
+import BlogCard from "@/components/BlogCard";
+import Link from "next/link";
 
-export default function Home() {
+const CATEGORIES = ["Trends", "Style", "Beauty", "Lifestyle", "Seasonal"];
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
+  const activeCategory =
+    category && CATEGORIES.includes(category) ? category : undefined;
+
+  const posts = await prisma.blog.findMany({
+    where: activeCategory ? { category: activeCategory } : undefined,
+    orderBy: { createdAt: "desc" },
+  });
+
+  const [featured, ...rest] = posts;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <>
+      <section className="hero-gradient border-b border-blush/50">
+        <div className="max-w-7xl mx-auto px-6 py-20 md:py-28 text-center">
+          <p className="text-xs uppercase tracking-[0.3em] text-gold mb-4">
+            Fashion · Beauty · Lifestyle
+          </p>
+          <h1 className="font-serif text-5xl md:text-7xl leading-tight mb-6 max-w-4xl mx-auto">
+            Where Style Meets Story
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-muted text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+            Curated trends, wardrobe wisdom, and beauty rituals from Nazia
+            Malik — your guide to dressing with confidence and intention.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-6 py-16">
+        {activeCategory && (
+          <div className="mb-10 flex items-center justify-between">
+            <h2 className="font-serif text-3xl">
+              {activeCategory}{" "}
+              <span className="text-muted font-sans text-lg">
+                ({posts.length} {posts.length === 1 ? "post" : "posts"})
+              </span>
+            </h2>
+            <Link
+              href="/"
+              className="text-sm uppercase tracking-widest text-gold hover:text-charcoal transition-colors"
+            >
+              View All
+            </Link>
+          </div>
+        )}
+
+        {!activeCategory && (
+          <p className="text-xs uppercase tracking-[0.25em] text-gold mb-8 text-center">
+            Latest Stories
+          </p>
+        )}
+
+        {posts.length === 0 ? (
+          <div className="text-center py-20">
+            <p className="font-serif text-2xl mb-4">No posts yet</p>
+            <p className="text-muted mb-8">
+              Be the first to share your fashion story.
+            </p>
+            <Link
+              href="/admin"
+              className="inline-block bg-charcoal text-cream px-8 py-3 text-sm uppercase tracking-widest hover:bg-gold transition-colors"
+            >
+              Write a Post
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-12">
+            {!activeCategory && featured && (
+              <BlogCard
+                featured
+                title={featured.title}
+                slug={featured.slug}
+                excerpt={featured.excerpt}
+                category={featured.category}
+                imageUrl={featured.imageUrl}
+                createdAt={featured.createdAt}
+              />
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {(activeCategory ? posts : rest).map((post) => (
+                <BlogCard
+                  key={post.id}
+                  title={post.title}
+                  slug={post.slug}
+                  excerpt={post.excerpt}
+                  category={post.category}
+                  imageUrl={post.imageUrl}
+                  createdAt={post.createdAt}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
